@@ -10,6 +10,7 @@ run-name: >-
 on:
   push:
     branches: [main, 'security/**']
+  # Build workflow remains unchanged for main.
   pull_request:
   workflow_dispatch:
 
