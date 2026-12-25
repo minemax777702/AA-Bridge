@@ -18,15 +18,30 @@ class AaPreviewActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        showAaSession()
+        if (AaSessionProbe.active != null) {
+            android.widget.Toast.makeText(this, "Завершите текущую сессию Android Auto", android.widget.Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
+        val resolutions = AaServiceDiscovery.AaResolution.values()
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Разрешение эмулятора")
+            .setItems(resolutions.map { "${it.width} × ${it.height}" }.toTypedArray()) { _, index ->
+                showAaSession(resolutions[index])
+            }
+            .setOnCancelListener { finish() }
+            .show()
     }
 
     @SuppressLint("ClickableViewAccessibility")
-    private fun showAaSession() {
+    private fun showAaSession(resolution: AaServiceDiscovery.AaResolution) {
         // Must match what AaSessionProbe actually negotiates with the phone
         // (also configFromSettings) -- a decoder configured for a different
         // size than what's really arriving silently fails to produce frames.
-        val config = AaServiceDiscovery.configFromSettings(this, preview = true)
+        val config = AaServiceDiscovery.configFromSettings(this, preview = true).copy(
+            resolution = resolution, touchWidth = resolution.width, touchHeight = resolution.height,
+            widthMargin = 0, heightMargin = 0, density = 160,
+        )
 
         val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
         val surfaceView = SurfaceView(this)
@@ -48,7 +63,7 @@ class AaPreviewActivity : Activity() {
             val availW = v.width
             val availH = v.height
             if (availW <= 0 || availH <= 0) return@addOnLayoutChangeListener
-            val scale = maxOf(availW / targetW, availH / targetH)
+            val scale = minOf(availW / targetW, availH / targetH)
             val lp = surfaceView.layoutParams as FrameLayout.LayoutParams
             val newW = (targetW * scale).toInt()
             val newH = (targetH * scale).toInt()
@@ -101,11 +116,14 @@ class AaPreviewActivity : Activity() {
                 dec.start(holder.surface)
                 decoder = dec
 
-                val target = AaSessionProbe.active
-                    ?: AaSessionProbe(this@AaPreviewActivity, AaSessionProbe.Config(preview = true))
+                if (AaSessionProbe.active != null) {
+                    finish()
+                    return
+                }
+                val target = AaSessionProbe(this@AaPreviewActivity, AaSessionProbe.Config(preview = true, previewDiscovery = config))
                 target.attachVideoSink { ts, nal -> decoder?.feed(ts, nal) }
                 probe = target
-                if (AaSessionProbe.active == null) target.start()
+                target.start()
             }
 
             override fun surfaceChanged(holder: SurfaceHolder, format: Int, w: Int, h: Int) {}

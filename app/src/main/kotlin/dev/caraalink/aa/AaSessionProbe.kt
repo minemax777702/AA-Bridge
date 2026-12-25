@@ -63,6 +63,7 @@ class AaSessionProbe(
         val retryDelayMs: Long = 2_000,
         /** True only for the on-phone Car Preview session -- see AaServiceDiscovery.configFromSettings(). */
         val preview: Boolean = false,
+        val previewDiscovery: AaServiceDiscovery.Config? = null,
     )
 
     companion object {
@@ -858,7 +859,7 @@ class AaSessionProbe(
                         logger.log("rung 3 reached -- phone asked for service discovery")
                         everEstablished = true
                         runCatching { onEstablished?.invoke() }
-                        val discoveryConfig = AaServiceDiscovery.configFromSettings(context, preview = config.preview)
+                        val discoveryConfig = (config.previewDiscovery ?: AaServiceDiscovery.configFromSettings(context, preview = config.preview))
                             .copy(carbitSpeech = carbitEnabled())
                         phoneMediaAudio = discoveryConfig.phoneMediaAudio
                         val response = AaServiceDiscovery.build(discoveryConfig)

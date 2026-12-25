@@ -222,6 +222,11 @@ fun HomeScreen(onOpenSettings: () -> Unit, onOpenNearby: () -> Unit) {
             }
             Spacer(Modifier.height(16.dp))
             HomeActions(state, connection, onOpenNearby)
+            if (state == HomeState.READY) {
+                DashLink("Эмулятор Android Auto") {
+                    context.startActivity(Intent(context, dev.caraalink.aa.AaPreviewActivity::class.java))
+                }
+            }
             SendLogsLink()
         }
     }
