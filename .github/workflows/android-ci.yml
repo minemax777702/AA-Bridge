@@ -9,7 +9,7 @@ run-name: >-
 
 on:
   push:
-    branches: [main, 'security/**']
+    branches: [main, 'security/**', 'ci/build-0ded72e']
   pull_request:
   workflow_dispatch:
 
