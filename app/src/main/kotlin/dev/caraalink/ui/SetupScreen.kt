@@ -148,6 +148,9 @@ fun SetupScreen(onDone: () -> Unit, onOpenNearby: () -> Unit) {
                     }
                 }
                 StepCard(4, step, R.string.setup_car_title, R.string.setup_car_body) {
+                    TextButton(onClick = {
+                        context.startActivity(Intent(context, dev.caraalink.aa.AaPreviewActivity::class.java))
+                    }) { Text("Эмулятор Android Auto") }
                     TextButton(onClick = onOpenNearby) { Text(stringResource(R.string.home_connect_wireless)) }
                 }
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { SendLogsLink() }
